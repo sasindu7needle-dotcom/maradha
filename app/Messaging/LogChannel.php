@@ -14,7 +14,7 @@ class LogChannel implements MessageChannel
 {
     public function __construct()
     {
-        if (app()->isProduction()) {
+        if (app()->isProduction() && ! config('messaging.show_on_page')) {
             throw new LogicException('OTP_CHANNEL=log cannot be used in production. Set it to whatsapp or email.');
         }
     }

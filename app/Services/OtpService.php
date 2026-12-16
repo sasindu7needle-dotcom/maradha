@@ -151,10 +151,10 @@ class OtpService
         return max(0, (int) ceil(now()->diffInSeconds($readyAt)));
     }
 
-    /** The plain code, for the on-page notice in local development only. */
+    /** The plain code, for the on-page notice in local development, or while OTP_SHOW_ON_PAGE is on. */
     public function developmentCode(?OtpCode $otp): ?string
     {
-        return app()->isLocal() && $otp?->channel === OtpChannel::Log
+        return (app()->isLocal() || config('messaging.show_on_page')) && $otp?->channel === OtpChannel::Log
             ? Cache::get("dev-otp:{$otp->id}")
             : null;
     }

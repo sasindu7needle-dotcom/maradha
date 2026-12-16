@@ -8,6 +8,11 @@ return [
      */
     'otp_channel' => env('OTP_CHANNEL', 'whatsapp'),
 
+    // TEMPORARY, for testing a live server before WhatsApp works: lets OTP_CHANNEL=log
+    // run in production and shows every code on the page, so anyone can book with
+    // any number. Turn it off before the site is shared.
+    'show_on_page' => (bool) env('OTP_SHOW_ON_PAGE', false),
+
     // Lets guests ask for the code by email when WhatsApp doesn't reach them.
     'email_fallback' => (bool) env('OTP_EMAIL_FALLBACK', false),
 

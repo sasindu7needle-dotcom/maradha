@@ -80,6 +80,7 @@ class Health
                 'Turn on the PHP extensions gd, mbstring and zip.' => extension_loaded('gd') && extension_loaded('mbstring') && extension_loaded('zip'),
                 'Connect a real payment provider: PAYMENT_DRIVER is still "mock", which takes no money.' => config('payment.driver') !== 'mock' && isset(config('payment.gateways')[config('payment.driver')]),
                 'Set OTP_CHANNEL to whatsapp or email: "log" sends nothing to guests.' => $this->channels->default() !== OtpChannel::Log,
+                'Set OTP_SHOW_ON_PAGE=false: it shows every code on the page, so anyone can book with any number.' => ! config('messaging.show_on_page'),
                 'Fill in the WHATSAPP_* values.' => ! $usesWhatsApp || ($channelReady && filled($whatsapp['app_secret']) && filled($whatsapp['verify_token'])),
                 'Set up real email (MAIL_*): every ticket is emailed too.' => ! in_array(config('mail.default'), ['log', 'array'], true),
                 'Set the event date and start time, in the future.' => (bool) $start?->isFuture(),
