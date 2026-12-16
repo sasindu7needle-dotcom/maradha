@@ -1,0 +1,223 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms' {
+    strategy: 'base';
+}
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+/*
+ * Brand tokens. The 900/500 steps marked "brand" are the exact values from the
+ * brief; the others are tints and shades of them.
+ */
+@theme {
+    --color-midnight-950: #060c18;
+    --color-midnight-900: #0b1426; /* brand: midnight navy */
+    --color-midnight-800: #13203a;
+    --color-midnight-700: #1e2f50;
+    --color-midnight-600: #33476d;
+
+    --color-pine-900: #0a2b20;
+    --color-pine-800: #0f3d2e; /* brand: deep emerald */
+    --color-pine-600: #1c6b51;
+
+    --color-gold-200: #ecd9b0;
+    --color-gold-300: #dfc389;
+    --color-gold-400: #c9a45c; /* brand: champagne gold */
+    --color-gold-700: #7c5d22; /* gold that passes contrast on ivory */
+
+    --color-berry-700: #7c1327;
+    --color-berry-600: #9e1b32; /* brand: festive red */
+    --color-berry-300: #f0a3b0; /* error text on navy */
+
+    --color-ivory-50: #fcf9f2;
+    --color-ivory-100: #f7f1e3; /* brand: warm ivory */
+    --color-ivory-200: #eae0ca;
+
+    /* Gate verdicts: brighter than the brand so they read at arm's length at night. */
+    --color-allow: #12a150;
+    --color-deny: #d3213d;
+}
+
+/* Font variables come from the Vite font plugin (see vite.config.js). */
+@theme inline {
+    --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-cormorant), Georgia, serif;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    /* The page behind the ticket pop-up stays still. */
+    html:has(#tickets[open]) {
+        overflow: hidden;
+        scrollbar-gutter: stable;
+    }
+
+    /* Without JavaScript the pop-up can't open, so it is shown as part of the page. */
+    @media (scripting: none) {
+        #tickets {
+            display: block;
+            position: static;
+            max-height: none;
+        }
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-gold-400);
+        outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-sm px-6 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .btn-gold {
+        @apply bg-gold-400 text-midnight-900 hover:bg-gold-300;
+    }
+
+    .btn-outline {
+        @apply border border-current/40 hover:border-current;
+    }
+
+    .field {
+        @apply block min-h-12 w-full rounded-sm border-midnight-600/40 bg-white px-4 text-base text-midnight-900 placeholder:text-midnight-600/70 focus:border-gold-400 focus:ring-2 focus:ring-gold-400/40;
+    }
+}
+
+@layer components {
+    /* Page sections share one gutter and width. */
+    .wrap {
+        @apply mx-auto w-full max-w-7xl px-5 lg:px-8;
+    }
+
+    .section-title {
+        @apply font-display text-4xl leading-[1.05] font-medium text-balance sm:text-5xl;
+    }
+
+    /* A paper ticket: half-circles punched where the stub tears off. */
+    .stub {
+        --notch: 0.5rem;
+        --stub-width: 7.75rem;
+        --tear-x: calc(100% - var(--stub-width));
+        mask:
+            radial-gradient(circle var(--notch) at var(--tear-x) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+            radial-gradient(circle var(--notch) at var(--tear-x) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+    }
+
+    /* --stub-width is also the price column in home/tickets. */
+    @media (min-width: 48rem) {
+        .stub {
+            --notch: 0.75rem;
+            --stub-width: 17rem;
+        }
+    }
+
+    /* The ticket pass: notches at both ends of the tear line above the QR code. */
+    .pass {
+        --notch: 0.625rem;
+        filter: drop-shadow(0 0.5rem 1rem rgb(11 20 38 / 0.18));
+    }
+
+    .pass-top,
+    .pass-stub {
+        --edge: 100%;
+        mask:
+            radial-gradient(circle var(--notch) at 0 var(--edge), transparent 98%, #000) left / 51% 100% no-repeat,
+            radial-gradient(circle var(--notch) at 100% var(--edge), transparent 98%, #000) right / 51% 100% no-repeat;
+    }
+
+    .pass-stub {
+        --edge: 0%;
+    }
+}
+
+/*
+ * Scroll effects are pure CSS and an enhancement only: without support, or with
+ * reduced motion, everything is simply visible and still.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .reveal {
+            animation: reveal linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 45%;
+        }
+
+        .parallax {
+            animation: parallax linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 100vh;
+        }
+    }
+}
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        transform: translateY(2rem);
+    }
+}
+
+@keyframes parallax {
+    to {
+        transform: translateY(12%);
+    }
+}
+
+/* The tick on the "you're booked" page draws itself once. */
+.tick circle,
+.tick path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .tick circle {
+        animation: draw 0.7s ease-out both;
+    }
+
+    .tick path {
+        animation: draw 0.35s 0.6s ease-out both;
+    }
+
+    .pass-in {
+        animation: pass-in 0.7s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+}
+
+@keyframes draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
+
+@keyframes pass-in {
+    from {
+        opacity: 0;
+        transform: translateY(1.5rem);
+    }
+}
