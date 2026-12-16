@@ -1,0 +1,67 @@
+{
+  "_alpine-D9CNuKaA.js": {
+    "file": "assets/alpine-D9CNuKaA.js",
+    "name": "alpine"
+  },
+  "_cormorant-garamond-variable-italic-C-nL33vl.woff2": {
+    "file": "assets/cormorant-garamond-variable-italic-C-nL33vl.woff2",
+    "src": "_cormorant-garamond-variable-italic-C-nL33vl.woff2"
+  },
+  "_cormorant-garamond-variable-normal-CUoBjw-S.woff2": {
+    "file": "assets/cormorant-garamond-variable-normal-CUoBjw-S.woff2",
+    "src": "_cormorant-garamond-variable-normal-CUoBjw-S.woff2"
+  },
+  "_fonts-C7kPRVNI.css": {
+    "file": "assets/fonts-C7kPRVNI.css",
+    "src": "_fonts-C7kPRVNI.css"
+  },
+  "_inter-variable-normal-B-_oQOMI.woff2": {
+    "file": "assets/inter-variable-normal-B-_oQOMI.woff2",
+    "src": "_inter-variable-normal-B-_oQOMI.woff2"
+  },
+  "node_modules/html5-qrcode/esm/index.js": {
+    "file": "assets/esm-KS_4dAVi.js",
+    "name": "esm",
+    "src": "node_modules/html5-qrcode/esm/index.js",
+    "isDynamicEntry": true
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-DvtWMJ60.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/admin.js": {
+    "file": "assets/admin-BnqN39YU.js",
+    "name": "admin",
+    "src": "resources/js/admin.js",
+    "isEntry": true,
+    "imports": [
+      "_alpine-D9CNuKaA.js"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-DRKMiVi2.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_alpine-D9CNuKaA.js"
+    ]
+  },
+  "resources/js/gate.js": {
+    "file": "assets/gate-CnYkVvVV.js",
+    "name": "gate",
+    "src": "resources/js/gate.js",
+    "isEntry": true,
+    "imports": [
+      "_alpine-D9CNuKaA.js"
+    ],
+    "dynamicImports": [
+      "node_modules/html5-qrcode/esm/index.js"
+    ]
+  }
+}

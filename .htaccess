@@ -1,0 +1,28 @@
+# Only for hosts where the web root cannot point at public/ (shared hosting).
+# Sends every request to public/ without changing the address the guest sees.
+# Where you can set the document root, point it at public/ and delete this file.
+
+<IfModule mod_negotiation.c>
+    Options -MultiViews -Indexes
+</IfModule>
+
+# Never serve dotfiles such as .env or .git, even if the rewrite below is off.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Keep the Authorization header for the webhooks and API.
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Without mod_rewrite nothing outside public/ may be reached.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
