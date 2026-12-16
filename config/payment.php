@@ -12,6 +12,10 @@ return [
      */
     'driver' => env('PAYMENT_DRIVER', 'mock'),
 
+    // TEMPORARY, for testing a live server before a real provider works: lets "mock"
+    // run in production, where every ticket is free. Turn it off before selling.
+    'mock_in_production' => (bool) env('PAYMENT_MOCK_IN_PRODUCTION', false),
+
     // Skips the pretend card form: "Pay" goes straight to the ticket. Mock only.
     'mock_instant' => (bool) env('PAYMENT_MOCK_INSTANT', false),
 

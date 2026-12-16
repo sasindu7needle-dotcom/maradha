@@ -78,6 +78,7 @@ class Health
                 'Run "php artisan storage:link", or photos won\'t show.' => is_dir(public_path('storage')),
                 'Make storage and storage/fonts writable, or ticket PDFs fail.' => is_writable(storage_path()) && is_dir(storage_path('fonts')) && is_writable(storage_path('fonts')),
                 'Turn on the PHP extensions gd, mbstring and zip.' => extension_loaded('gd') && extension_loaded('mbstring') && extension_loaded('zip'),
+                'Set PAYMENT_MOCK_IN_PRODUCTION=false: while it is on, tickets are free.' => ! config('payment.mock_in_production'),
                 'Connect a real payment provider: PAYMENT_DRIVER is still "mock", which takes no money.' => config('payment.driver') !== 'mock' && isset(config('payment.gateways')[config('payment.driver')]),
                 'Set OTP_CHANNEL to whatsapp or email: "log" sends nothing to guests.' => $this->channels->default() !== OtpChannel::Log,
                 'Set OTP_SHOW_ON_PAGE=false: it shows every code on the page, so anyone can book with any number.' => ! config('messaging.show_on_page'),
