@@ -99,6 +99,40 @@ test('cancelling stops the ticket, frees the seats and tells the guest', functio
     $this->get('/admin/payments')->assertDontSee('to check');
 });
 
+test('an admin can delete a booking, but never one holding real money', function () {
+    $test = Reservation::factory()->paid()->create();
+    $test->notes()->make(['body' => 'Test'])->user()->associate($this->admin)->save();
+    $other = Reservation::factory()->for($test->guest)->create();
+    $cash = Reservation::factory()->paid(PaymentMethod::Cash)->create();
+    $left = $test->ticketType->remaining();
+
+    $this->actingAs(staff(StaffRole::Gatekeeper));
+    $this->delete(route('admin.reservations.destroy', $test))->assertForbidden();
+
+    $this->actingAs($this->admin);
+    $this->get(route('admin.reservations.show', $test))->assertSee('Delete booking');
+    $this->delete(route('admin.reservations.destroy', $test))->assertRedirect(route('admin.reservations.index'));
+
+    expect(Reservation::find($test->id))->toBeNull()
+        ->and(Ticket::where('reservation_id', $test->id)->exists())->toBeFalse()
+        ->and($test->payments()->exists())->toBeFalse()
+        ->and($test->ticketType->remaining())->toBe($left + 2)
+        ->and(Guest::find($test->guest_id))->not->toBeNull(); // still has another booking
+
+    // From the list, the guest stays on the list with its filters.
+    $this->get('/admin/reservations')->assertSee(route('admin.reservations.destroy', $other));
+    $this->from('/admin/reservations?q=x')->delete(route('admin.reservations.destroy', $other))
+        ->assertSessionHasNoErrors()->assertRedirect('/admin/reservations?q=x');
+    expect(Guest::find($test->guest_id))->toBeNull();
+
+    // Cash is real money: refund it first.
+    $this->delete(route('admin.reservations.destroy', $cash))->assertSessionHasErrors('booking');
+    expect(Reservation::find($cash->id))->not->toBeNull();
+    $this->post(route('admin.reservations.cancel', $cash), ['refunded' => 1]);
+    $this->delete(route('admin.reservations.destroy', $cash))->assertSessionHasNoErrors();
+    expect(Reservation::find($cash->id))->toBeNull();
+});
+
 test('editing a guest clears proof of a changed number and refuses someone else\'s', function () {
     $reservation = Reservation::factory()->paid()->create();
     Guest::factory()->create(['phone_e164' => '+94770000001']);

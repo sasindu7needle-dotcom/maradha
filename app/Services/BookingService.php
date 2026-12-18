@@ -296,6 +296,41 @@ class BookingService
         });
     }
 
+    /**
+     * Removes a booking for good, for clearing out tests: its payments, ticket, check-ins
+     * and notes, and the guest too when they have no other booking in either party.
+     *
+     * @throws ValidationException when it holds real money that hasn't been marked as refunded
+     */
+    public function delete(Reservation $reservation): void
+    {
+        DB::transaction(function () use ($reservation) {
+            // The usual lock order, so this can't deadlock with a payment settling.
+            TicketType::orderBy('id')->lockForUpdate()->get();
+            $reservation = Reservation::lockForUpdate()->findOrFail($reservation->id);
+            $payments = $reservation->payments()->lockForUpdate()->get();
+
+            // Pretend checkout money is not real. Anything else must be paid back first.
+            if ($payments->contains(fn ($payment) => $payment->status === PaymentStatus::Paid && $payment->amount > 0 && $payment->gateway !== 'mock')) {
+                throw ValidationException::withMessages(['booking' => 'This booking holds real money. Pay the guest back and mark it as refunded first.']);
+            }
+
+            if ($ticket = $reservation->ticket()->lockForUpdate()->first()) {
+                $ticket->checkins()->delete();
+                $ticket->delete();
+            }
+
+            $reservation->payments()->delete();
+            $reservation->notes()->delete();
+            $guest = $reservation->guest;
+            $reservation->delete();
+
+            if ($guest && ! $guest->reservations()->exists()) {
+                $guest->delete();
+            }
+        });
+    }
+
     /** Runs inside hold()'s transaction: the locked ticket types make uses of a code queue up too. */
     private function promo(?string $code, Reservation $reservation): ?PromoCode
     {

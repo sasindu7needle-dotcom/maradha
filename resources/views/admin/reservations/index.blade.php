@@ -16,7 +16,7 @@
         <button class="btn btn-outline">Search</button>
     </form>
 
-    <x-admin.table class="mt-6" :headings="['Guest', 'Ticket', 'Status', 'Total', 'Inside', 'Booked']" :rows="$reservations" empty="No bookings match.">
+    <x-admin.table class="mt-6" :headings="['Guest', 'Ticket', 'Status', 'Total', 'Inside', 'Booked', '']" :rows="$reservations" empty="No bookings match.">
         @foreach ($reservations as $reservation)
             <tr>
                 <td><a href="{{ $event->route('admin.reservations.show', $reservation) }}" class="font-semibold underline underline-offset-4">{{ $reservation->guest->name ?? 'No name yet' }}</a><br><span class="text-midnight-600">{{ $reservation->ticket?->reference ?? $reservation->guest->phone_e164 }}</span></td>
@@ -25,6 +25,7 @@
                 <td class="whitespace-nowrap tabular-nums">{{ $reservation->ticket_type_id ? App\Support\Money::format($reservation->total) : '' }}</td>
                 <td class="tabular-nums">{{ $reservation->ticket ? "{$reservation->ticket->checked_in_count} of {$reservation->ticket->admits}" : '' }}</td>
                 <td class="whitespace-nowrap">{{ $reservation->created_at->format('j M, g:i A') }}</td>
+                <td><x-admin.delete :action="$event->route('admin.reservations.destroy', $reservation)" :question="'Delete the booking for '.($reservation->guest->name ?? $reservation->guest->phone_e164 ?? 'this guest').' for good? This can\'t be undone.'" /></td>
             </tr>
         @endforeach
     </x-admin.table>

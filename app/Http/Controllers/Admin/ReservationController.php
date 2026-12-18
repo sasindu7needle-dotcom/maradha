@@ -119,6 +119,20 @@ class ReservationController extends Controller
         return back()->with('status', $refunded ? 'Marked as refunded. The ticket no longer works.' : 'Booking cancelled. The ticket no longer works and the seats are free.');
     }
 
+    /** Clears out test bookings. */
+    public function destroy(Reservation $reservation): RedirectResponse
+    {
+        $label = trim(($reservation->ticket?->reference ?? $reservation->public_id).' '.$reservation->guest?->name);
+        $page = $this->event->route('admin.reservations.show', $reservation);
+        $this->bookings->delete($reservation);
+        activity()->log("Deleted the booking {$label}");
+
+        // From the list, stay on it with its filters. The booking's own page is gone.
+        $redirect = url()->previous() === $page ? $this->toRoute('admin.reservations.index') : back();
+
+        return $redirect->with('status', "Booking {$label} deleted.");
+    }
+
     public function note(Request $request, Reservation $reservation): RedirectResponse
     {
         $note = $reservation->notes()->make($request->validate(['body' => ['required', 'string', 'max:2000']]));

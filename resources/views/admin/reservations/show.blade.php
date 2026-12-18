@@ -65,6 +65,14 @@
                     </form>
                 </section>
             @endif
+
+            <section class="rounded-sm border border-berry-600/40 bg-white p-5">
+                <h2 class="font-semibold">Delete for good</h2>
+                <p class="mt-1 text-sm text-midnight-600">For test bookings. Removes the booking, its payments, ticket and check-ins, and the guest too if they have no other booking. A booking paid with real money must be marked as refunded first.</p>
+                <div class="-mx-4 mt-3">
+                    <x-admin.delete :action="$event->route('admin.reservations.destroy', $reservation)" question="Delete this booking for good? This can't be undone." label="Delete booking" />
+                </div>
+            </section>
         </div>
 
         <div class="min-w-0 space-y-8">

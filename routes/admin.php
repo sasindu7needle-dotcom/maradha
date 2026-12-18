@@ -36,6 +36,7 @@ foreach (Party::cases() as $party) {
                 Route::post('/notes', 'note')->name('note');
                 Route::get('/pdf', 'pdf')->name('pdf');
             });
+            Route::delete('/reservations/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
 
             Route::get('/checkins', CheckinController::class)->name('checkins.index');
             Route::resource('payments', PaymentController::class)->only('index', 'show');
