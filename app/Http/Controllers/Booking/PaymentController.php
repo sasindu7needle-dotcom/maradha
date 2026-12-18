@@ -12,6 +12,7 @@ use App\Services\PaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Throwable;
 
 /** Step 4: sends the guest to the payment provider, and takes them back afterwards. */
 class PaymentController extends Controller
@@ -38,7 +39,15 @@ class PaymentController extends Controller
     public function store(PaymentService $payments): RedirectResponse
     {
         $reservation = $this->session->current();
-        $url = $reservation?->verified_at ? $payments->start($reservation) : null;
+
+        try {
+            $url = $reservation?->verified_at ? $payments->start($reservation) : null;
+        } catch (Throwable $e) {
+            // The card page couldn't be opened, for example because the gateway is down.
+            report($e);
+
+            return $this->toRoute('reserve.payment')->with('status', "We couldn't open the card payment page. Your seats are still on hold: please try again in a minute.");
+        }
 
         // Without a live hold, show() explains and sends the guest to the right step.
         return $url ? redirect($url) : $this->toRoute('reserve.payment');

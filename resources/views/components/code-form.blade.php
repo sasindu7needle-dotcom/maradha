@@ -1,7 +1,7 @@
 {{-- The six code boxes. Goes inside an element with x-data="otpForm(...)". --}}
 @props(['action'])
 @php($codeError = $errors->first('code'))
-<form method="POST" action="{{ $action }}" x-ref="form" class="mt-8">
+<form method="POST" action="{{ $action }}" x-ref="form" @submit="submit($event)" class="mt-8">
     @csrf
     <fieldset @if ($codeError) aria-describedby="code-error" @endif>
         <legend class="mb-3 text-sm font-medium">6-digit code</legend>
@@ -20,5 +20,5 @@
     @if ($codeError)
         <p id="code-error" role="alert" class="mt-3 max-w-sm rounded-sm bg-berry-600 px-3 py-2 text-sm text-ivory-50">{{ $codeError }}</p>
     @endif
-    <button class="btn btn-gold mt-6 w-full max-w-sm">Confirm</button>
+    <button class="btn btn-gold mt-6 w-full max-w-sm" :disabled="sending" :aria-busy="sending">Confirm</button>
 </form>

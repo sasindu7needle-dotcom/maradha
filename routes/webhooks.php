@@ -10,6 +10,7 @@ Route::middleware('throttle:600,1,webhooks')->group(function () {
     Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify']);
     Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive']);
 
-    // The gateway's signature is checked by its handleCallback().
-    Route::match(['get', 'post'], '/payments/{gateway}/callback', CallbackController::class)->name('payments.callback');
+    // The gateway's signature is checked by its handleCallback(). {order} is our own
+    // order number, for gateways that add their own query string to the address.
+    Route::match(['get', 'post'], '/payments/{gateway}/callback/{order?}', CallbackController::class)->name('payments.callback');
 });

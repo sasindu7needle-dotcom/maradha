@@ -35,7 +35,8 @@ For whoever runs the server. You need PHP 8.3 or newer (with `gd`, `mbstring`, `
 | `DB_*` | A database user that can reach only this database |
 | `MAIL_*` | Real SMTP details. Every ticket is emailed. |
 | `OTP_CHANNEL` | `whatsapp`, or `email` until Meta approves the templates (see [WHATSAPP.md](WHATSAPP.md)) |
-| `PAYMENT_DRIVER` | The real provider. `mock` is refused in production. |
+| `PAYMENT_DRIVER` | `paycorp`. `mock` is refused in production. |
+| `PAYCORP_ENDPOINT`, `PAYCORP_AUTH_TOKEN`, `PAYCORP_HMAC_SECRET`, `PAYCORP_CLIENT_ID` | From Sampath's API credential sheet. `ENDPOINT` is the full `https://` address on the sheet; `CLIENT_ID` is the LKR one if it lists several. Paycorp sends guests back to `APP_URL/payments/paycorp/callback/...`, so `APP_URL` must be right. |
 | `LOG_STACK`, `LOG_LEVEL` | `daily`, `warning` |
 | `TRUSTED_PROXIES` | Leave blank unless a CDN such as Cloudflare or a load balancer is in front. Then give its addresses: without them, every visitor seems to share one address and they block each other. |
 

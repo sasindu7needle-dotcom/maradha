@@ -21,7 +21,7 @@ class MockGateway implements PaymentGateway
 
     public function __construct()
     {
-        if (app()->isProduction() && ! config('payment.mock_in_production')) {
+        if (app()->isProduction()) {
             throw new LogicException('PAYMENT_DRIVER=mock cannot be used in production: it would give tickets away.');
         }
     }

@@ -3,6 +3,9 @@ export const otpForm = (wait, failed, statusUrl, status) => ({
     wait,
     failed,
     timers: [],
+    // Set once the form is on its way. A second submit would carry the CSRF token
+    // that verifying the first one replaced, and end on the "open too long" page.
+    sending: false,
 
     init() {
         this.timers.push(setInterval(() => this.wait > 0 && this.wait--, 1000));
@@ -44,7 +47,11 @@ export const otpForm = (wait, failed, statusUrl, status) => ({
         const start = digits.length >= 6 ? 0 : index;
         [...digits].slice(0, 6 - start).forEach((digit, i) => (boxes[start + i].value = digit));
         this.move(Math.min(start + digits.length, 5));
-        if (boxes.every((box) => box.value !== '')) this.$refs.form.requestSubmit();
+        if (!this.sending && boxes.every((box) => box.value !== '')) this.$refs.form.requestSubmit();
+    },
+    submit(event) {
+        if (this.sending) return event.preventDefault();
+        this.sending = true;
     },
     back(index, event) {
         if (event.target.value === '' && index > 0) {

@@ -4,7 +4,7 @@ Landing page, guest reservations and gate check-in for two parties at MaRadha Co
 
 The full brief is in `docs/SPEC.md`. Build it in the phases of its Section 10 and **stop after each phase** for the owner's "continue".
 
-**Status: all 8 phases are complete. Still needed before launch: a real payment gateway (only the mock exists), and the owner's answers on tickets, times, terms and the web address.**
+**Status: all 8 phases are complete. Since 2026-12-19 the real gateway is Sampath Paycorp (`PAYMENT_DRIVER=paycorp`, `PAYCORP_*` in `.env`); it still needs a live test payment and refund. Still needed before launch: the owner's answers on tickets, times, terms and the web address.**
 
 ## Decisions that go beyond the brief
 
@@ -35,6 +35,7 @@ The full brief is in `docs/SPEC.md`. Build it in the phases of its Section 10 an
 - `App\Services\Availability` is for display only. `BookingService::hold()` is what really checks seats: it locks every ticket type first, so any new code that takes seats must do the same.
 - The booking in progress is found through `BookingSession`. Trust `reservation.verified_at`, never `guest.phone_verified_at`: anyone can type someone else's number.
 - Codes go through `OtpService`, messages through a `MessageChannel` made by `ChannelFactory`. The ticket button URL submitted to Meta is `/tickets/{{1}}` (see `docs/WHATSAPP.md`): don't change that route.
+- Paycorp (`PaycorpGateway`): the guest's return to `/payments/paycorp/callback/{order}` is unsigned, so the result comes only from our own PAYMENT_COMPLETE call. Amounts are cents. Refunds use PAYMENT_REAL_TIME REFUND, which no test against the real bank has confirmed yet.
 - Payments settle only in `PaymentService::settle()`: idempotent, and refunds what it can't confirm. Lock order everywhere is all ticket types, then the reservation, then the payment.
 - Send or resend a ticket with `TicketDelivery`; PDFs, QR codes and signed links come from `TicketPdf`. QR codes hold `/gate/t/{token}`: don't change that route.
 - Check-ins are written only by `CheckinService`, with the reservation and then the ticket locked. `EntryBlock` reasons can't be overridden. `checkins.approved_by` is the admin behind an override; the admin panel should highlight those.

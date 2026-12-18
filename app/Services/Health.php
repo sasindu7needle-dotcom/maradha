@@ -78,8 +78,8 @@ class Health
                 'Run "php artisan storage:link", or photos won\'t show.' => is_dir(public_path('storage')),
                 'Make storage and storage/fonts writable, or ticket PDFs fail.' => is_writable(storage_path()) && is_dir(storage_path('fonts')) && is_writable(storage_path('fonts')),
                 'Turn on the PHP extensions gd, mbstring and zip.' => extension_loaded('gd') && extension_loaded('mbstring') && extension_loaded('zip'),
-                'Set PAYMENT_MOCK_IN_PRODUCTION=false: while it is on, tickets are free.' => ! config('payment.mock_in_production'),
                 'Connect a real payment provider: PAYMENT_DRIVER is still "mock", which takes no money.' => config('payment.driver') !== 'mock' && isset(config('payment.gateways')[config('payment.driver')]),
+                'Fill in PAYCORP_ENDPOINT (https), PAYCORP_AUTH_TOKEN, PAYCORP_HMAC_SECRET and PAYCORP_CLIENT_ID.' => config('payment.driver') !== 'paycorp' || $this->paycorpReady(),
                 'Set OTP_CHANNEL to whatsapp or email: "log" sends nothing to guests.' => $this->channels->default() !== OtpChannel::Log,
                 'Set OTP_SHOW_ON_PAGE=false: it shows every code on the page, so anyone can book with any number.' => ! config('messaging.show_on_page'),
                 'Fill in the WHATSAPP_* values.' => ! $usesWhatsApp || ($channelReady && filled($whatsapp['app_secret']) && filled($whatsapp['verify_token'])),
@@ -110,6 +110,14 @@ class Health
     private function failing(array $checks): array
     {
         return array_keys(array_filter($checks, fn (bool $passed) => ! $passed));
+    }
+
+    private function paycorpReady(): bool
+    {
+        $paycorp = config('payment.paycorp');
+
+        return str_starts_with((string) $paycorp['endpoint'], 'https://')
+            && filled($paycorp['auth_token']) && filled($paycorp['hmac_secret']) && filled($paycorp['client_id']);
     }
 
     private function onSale(Party $party): bool
