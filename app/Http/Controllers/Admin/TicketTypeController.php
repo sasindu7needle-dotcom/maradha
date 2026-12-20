@@ -64,7 +64,7 @@ class TicketTypeController extends Controller
 
     public function create(): View
     {
-        return view('admin.ticket-types.form', ['type' => new TicketType(['is_active' => true, 'max_per_booking' => 6])]);
+        return view('admin.ticket-types.form', ['type' => new TicketType(['is_active' => true, 'max_per_booking' => 10])]);
     }
 
     public function store(TicketTypeRequest $request): RedirectResponse

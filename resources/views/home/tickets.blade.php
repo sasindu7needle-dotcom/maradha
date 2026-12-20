@@ -11,7 +11,7 @@
 >
     <div class="p-4 sm:p-8">
         <div class="flex items-start justify-between gap-4">
-            <h2 id="tickets-title" class="section-title max-sm:text-3xl">Choose your ticket</h2>
+            <h2 id="tickets-title" class="section-title max-sm:text-3xl">Choose your seats</h2>
             <button type="button" @click="$root.close()" class="-mt-1 -mr-2 grid size-11 shrink-0 cursor-pointer place-items-center hover:text-gold-300">
                 <span class="sr-only">Close</span>
                 <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
@@ -37,7 +37,7 @@
                                 <p class="mt-1 text-midnight-700 max-md:text-[0.8125rem] max-md:leading-snug md:mt-2">{{ $ticket->description }}</p>
                             @endif
                             <ul class="mt-2.5 space-y-1 max-md:text-[0.8125rem] max-md:leading-snug md:mt-4 md:space-y-1.5">
-                                @foreach ([...($ticket->perks ?? []), 'Up to '.$ticket->max_per_booking.' per booking'] as $perk)
+                                @foreach ([...($ticket->perks ?? []), 'Up to '.$ticket->max_per_booking.' per one booking'] as $perk)
                                     <li class="flex gap-2 md:gap-3">
                                         <svg viewBox="0 0 16 16" aria-hidden="true" class="mt-0.75 size-3 shrink-0 md:mt-1.5 md:size-3.5 fill-gold-700"><path d="M8 0l1.700 6.300L16 8l-6.300 1.700L8 16 6.300 9.700 0 8l6.300-1.700z"/></svg>
                                         {{ $perk }}
